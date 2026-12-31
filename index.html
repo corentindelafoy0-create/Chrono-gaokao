@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloc 2h • Méthode Gaokao</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serifsc: ['"Noto Serif SC"', 'serif'],
+          },
+          colors: {
+            ink: {
+              bg: '#0F1115',
+              surface: '#171A21',
+              elevated: '#1E222B',
+              border: 'rgba(255, 255, 255, 0.08)',
+            },
+            paper: {
+              bg: '#F7F5F0',
+              surface: '#FFFFFF',
+              elevated: '#EFECE6',
+              border: 'rgba(28, 25, 23, 0.1)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #D99B26;
+      --accent-soft: rgba(217, 155, 38, 0.14);
+      --accent-glow: rgba(217, 155, 38, 0.28);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth SVG ring transition */
+    #progress-ring {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.4s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.45);
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 12px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-paper-bg text-stone-900 dark:bg-ink-bg dark:text-zinc-100 min-h-screen flex flex-col selection:bg-amber-500/20">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-stone-200/80 dark:border-white/[0.07] bg-white/60 dark:bg-ink-surface/60 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-serifsc text-base font-bold text-white shadow-sm transition-colors duration-300" style="background-color: var(--accent);" id="brand-badge">
+          学
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight">Chronomètre Gaokao</h1>
+          <p class="text-[11px] text-stone-500 dark:text-zinc-400 hidden sm:block">Bloc de 2 heures • Discipline &amp; Cuo Ti Ben</p>
+        </div>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="flex items-center bg-stone-200/70 dark:bg-ink-elevated p-1 rounded-xl border border-stone-300/50 dark:border-white/[0.06]">
+        <button
+          id="mode-standard-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
+          onclick="switchMode('standard')"
+        >
+          Standard <span class="hidden md:inline opacity-70">(50/10/50/10)</span>
+        </button>
+        <button
+          id="mode-immersion-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
+          onclick="switchMode('immersion')"
+        >
+          Immersion <span class="hidden md:inline opacity-70">(90/10/20)</span>
+        </button>
+      </div>
+
+      <!-- Right Utilities: Theme & Bell Test -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          id="test-bell-btn"
+          type="button"
+          title="Tester la cloche zen"
+          onclick="playZenBell(true)"
+          class="p-2 rounded-xl text-stone-600 dark:text-zinc-300 hover:bg-stone-200/70 dark:hover:bg-white/[0.06] transition-colors"
+        >
+          <!-- Bell Icon -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+        </button>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          title="Changer le thème (Sombre / Papier de riz)"
+          onclick="toggleTheme()"
+          class="p-2 rounded-xl text-stone-600 dark:text-zinc-300 hover:bg-stone-200/70 dark:hover:bg-white/[0.06] transition-colors"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Timer & Timeline (7 cols on desktop) -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Main Timer Card -->
+        <div class="bg-paper-surface dark:bg-ink-surface border border-stone-200/80 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+          <!-- Subtle top accent bar -->
+          <div class="absolute top-0 left-0 right-0 h-1 transition-colors duration-500" style="background-color: var(--accent);"></div>
+
+          <!-- Phase Header -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-2.5">
+              <span
+                id="phase-tag-badge"
+                class="font-serifsc text-sm font-semibold px-2.5 py-1 rounded-lg transition-colors duration-300"
+                style="background-color: var(--accent-soft); color: var(--accent);"
+              >
+                目标
+              </span>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-400 dark:text-zinc-500" id="phase-step-label">
+                  Phase 1 sur 5
+                </p>
+                <h2 class="text-lg sm:text-xl font-semibold tracking-tight" id="phase-title">
+                  Ciblage
+                </h2>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <span class="text-xs text-stone-400 dark:text-zinc-500 block">Temps total bloc</span>
+              <span class="text-sm font-medium tabular-nums text-stone-700 dark:text-zinc-300" id="total-elapsed-display">
+                00:00 / 120:00
+              </span>
+            </div>
+          </div>
+
+          <!-- Circular SVG Progress Timer -->
+          <div class="flex flex-col items-center justify-center my-4 sm:my-6">
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 260 260">
+                <!-- Background Track -->
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="116"
+                  fill="none"
+                  stroke-width="8"
+                  class="stroke-stone-200/80 dark:stroke-white/[0.06]"
+                />
+                <!-- Active Progress Ring -->
+                <circle
+                  id="progress-ring"
+                  cx="130"
+                  cy="130"
+                  r="116"
+                  fill="none"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke="var(--accent)"
+                />
+              </svg>
+
+              <!-- Center Readout -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                <div
+                  id="timer-display"
+                  class="text-5xl sm:text-6xl font-semibold tracking-tight tabular-nums leading-none"
+                >
+                  05:00
+                </div>
+                <p
+                  id="phase-subtitle"
+                  class="mt-3 text-xs sm:text-sm text-stone-500 dark:text-zinc-400 max-w-[190px] leading-snug"
+                >
+                  Définir la condition de fin concrète
+                </p>
+                <div
+                  id="status-pill"
+                  class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 dark:bg-white/[0.05] text-stone-500 dark:text-zinc-400"
+                >
+                  <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-stone-400 dark:bg-zinc-500"></span>
+                  <span id="status-text">En attente</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+            <button
+              id="start-pause-btn"
+              type="button"
+              onclick="toggleTimer()"
+              class="min-w-[156px] px-6 py-3 rounded-2xl text-sm font-semibold text-white shadow-md transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
+              style="background-color: var(--accent);"
+            >
+              <svg id="play-icon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="pause-icon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+              <span id="start-pause-label">Démarrer</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="nextPhase()"
+              title="Passer à la phase suivante"
+              class="px-4 py-3 rounded-2xl text-sm font-medium bg-stone-100 dark:bg-ink-elevated hover:bg-stone-200/80 dark:hover:bg-white/[0.09] text-stone-700 dark:text-zinc-200 border border-stone-200/80 dark:border-white/[0.06] transition-colors flex items-center gap-1.5"
+            >
+              <span>Phase suivante</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Tertiary Controls & Settings Row -->
+          <div class="mt-6 pt-5 border-t border-stone-200/70 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-xs">
+            <!-- Reset actions -->
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onclick="resetCurrentPhase()"
+                class="text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                Réinit. phase
+              </button>
+              <span class="text-stone-300 dark:text-zinc-700">•</span>
+              <button
+                type="button"
+                onclick="resetFullBlock()"
+                class="text-stone-500 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+              >
+                Réinit. tout le bloc
+              </button>
+            </div>
+
+            <!-- Toggles -->
+            <div class="flex items-center gap-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  id="sound-toggle"
+                  type="checkbox"
+                  checked
+                  onchange="saveSettings()"
+                  class="sr-only peer"
+                />
+                <div class="w-8 h-4.5 bg-stone-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                <span class="text-stone-600 dark:text-zinc-300">Cloche zen</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  id="autoadvance-toggle"
+                  type="checkbox"
+                  checked
+                  onchange="saveSettings()"
+                  class="sr-only peer"
+                />
+                <div class="w-8 h-4.5 bg-stone-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                <span class="text-stone-600 dark:text-zinc-300">Auto-enchaînement</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Coaching Tip -->
+        <div class="bg-paper-surface dark:bg-ink-surface border border-stone-200/80 dark:border-white/[0.08] rounded-2xl px-5 py-3.5 flex items-center gap-3">
+          <div class="w-2 h-2 rounded-full shrink-0 transition-colors duration-300" style="background-color: var(--accent);"></div>
+          <p id="coaching-tip" class="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed">
+            Écrivez un livrable vérifiable à droite avant de lancer le sprint. Un objectif flou dilue l'attention.
+          </p>
+        </div>
+
+        <!-- Proportional 120-Minute Horizontal Timeline -->
+        <div class="bg-paper-surface dark:bg-ink-surface border border-stone-200/80 dark:border-white/[0.08] rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+              Chronologie du bloc (120 min)
+            </h3>
+            <span class="text-[11px] text-stone-400 dark:text-zinc-500">
+              Cliquez sur une phase pour y accéder • Espace pour Pause/Reprise
+            </span>
+          </div>
+
+          <!-- Proportional Bar -->
+          <div id="timeline-bar" class="w-full h-3.5 rounded-full overflow-hidden flex gap-1 bg-stone-200/60 dark:bg-white/[0.04] p-0.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Phase Pills Legend -->
+          <div id="timeline-legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Integrated Method Tools (5 cols on desktop) -->
+      <aside class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- 1. Objectif concret ("Condition de fin") -->
+        <div class="bg-paper-surface dark:bg-ink-surface border border-stone-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-serifsc text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">目标</span>
+              <h3 class="text-sm font-semibold tracking-tight">Objectif concret (Condition de fin)</h3>
+            </div>
+            <span class="text-[11px] text-stone-400 dark:text-zinc-500">Épinglé</span>
+          </div>
+          <textarea
+            id="goal-input"
+            rows="2"
+            placeholder="Ex : Terminer 40 flashcards, lire la section 2 du cours, faire 10 QCM et noter les erreurs..."
+            oninput="saveGoal()"
+            class="w-full rounded-xl bg-stone-100/80 dark:bg-ink-elevated border border-stone-200/80 dark:border-white/[0.06] px-3.5 py-2.5 text-sm text-stone-800 dark:text-zinc-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none transition-all"
+          ></textarea>
+        </div>
+
+        <!-- 2. Mini Cuo Ti Ben (Carnet d'erreurs) -->
+        <div class="bg-paper-surface dark:bg-ink-surface border border-stone-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="font-serifsc text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">错题本</span>
+              <h3 class="text-sm font-semibold tracking-tight">Mini Cuo Ti Ben</h3>
+            </div>
+            <span id="error-count-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/[0.06] text-stone-500 dark:text-zinc-400 tabular-nums">
+              0 entrée
+            </span>
+          </div>
+
+          <!-- Add Error Form -->
+          <form id="error-form" onsubmit="addErrorEntry(event)" class="flex flex-col gap-2.5 mb-4">
+            <div class="flex gap-2">
+              <input
+                id="error-text-input"
+                type="text"
+                placeholder="Noter une erreur, hésitation ou piège..."
+                class="flex-1 rounded-xl bg-stone-100/80 dark:bg-ink-elevated border border-stone-200/80 dark:border-white/[0.06] px-3.5 py-2 text-sm text-stone-800 dark:text-zinc-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              />
+              <button
+                type="submit"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity shrink-0"
+              >
+                Ajouter
+              </button>
+            </div>
+
+            <!-- Category Pill Selector -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] text-stone-400 dark:text-zinc-500 mr-1">Cause :</span>
+              <button
+                type="button"
+                data-cat="Lacune"
+                onclick="selectErrorCategory('Lacune')"
+                class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-all"
+              >
+                Lacune
+              </button>
+              <button
+                type="button"
+                data-cat="Raisonnement"
+                onclick="selectErrorCategory('Raisonnement')"
+                class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-all"
+              >
+                Raisonnement
+              </button>
+              <button
+                type="button"
+                data-cat="Étourderie"
+                onclick="selectErrorCategory('Étourderie')"
+                class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-all"
+              >
+                Étourderie
+              </button>
+            </div>
+          </form>
+
+          <!-- Error List -->
+          <div id="error-list" class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Action suivante (for Audit phase) -->
+          <div class="mt-4 pt-4 border-t border-stone-200/70 dark:border-white/[0.06]">
+            <label for="next-action-input" class="block text-xs font-medium text-stone-500 dark:text-zinc-400 mb-1.5">
+              Action suivante (pour démarrer le prochain bloc sans friction)
+            </label>
+            <input
+              id="next-action-input"
+              type="text"
+              placeholder="Ex : Ouvrir le chapitre 4 page 82 et refaire l'exercice 3..."
+              oninput="saveNextAction()"
+              class="w-full rounded-xl bg-stone-100/80 dark:bg-ink-elevated border border-stone-200/80 dark:border-white/[0.06] px-3.5 py-2 text-sm text-stone-800 dark:text-zinc-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            />
+          </div>
+
+          <!-- Export Markdown Button -->
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="clearErrors()"
+              class="text-xs text-stone-400 dark:text-zinc-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+            >
+              Vider le carnet
+            </button>
+            <button
+              type="button"
+              onclick="copyMarkdownReport()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              </svg>
+              Copier le bilan (Markdown)
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION DES MODES (120 MINUTES EXACTES)
+    // =========================================================================
+    const MODES = {
+      standard: {
+        name: 'Standard (50/10/50/10)',
+        phases: [
+          {
+            id: 'ciblage',
+            title: 'Ciblage',
+            shortTitle: 'Ciblage',
+            tag: '目标',
+            minutes: 5,
+            subtitle: 'Définir la condition de fin concrète',
+            color: '#D99B26',
+            soft: 'rgba(217, 155, 38, 0.14)',
+            tip: "Écrivez un livrable vérifiable à droite avant de lancer le sprint. Un objectif flou dilue l'attention."
+          },
+          {
+            id: 'sprint1',
+            title: 'Sprint 1 : Travail profond',
+            shortTitle: 'Sprint 1',
+            tag: '专注',
+            minutes: 45,
+            subtitle: 'Tâche la plus exigeante, zéro distraction',
+            color: '#D94E41',
+            soft: 'rgba(217, 78, 65, 0.14)',
+            tip: "Téléphone hors de vue, un seul onglet actif. Attaquez la matière la plus dense tant que votre cerveau est frais."
+          },
+          {
+            id: 'pause',
+            title: 'Pause physique',
+            shortTitle: 'Pause',
+            tag: '休息',
+            minutes: 10,
+            subtitle: "Quitter le bureau, s'hydrater, aucun écran",
+            color: '#2E8B57',
+            soft: 'rgba(46, 139, 87, 0.15)',
+            tip: "Levez-vous, buvez de l'eau, regardez au loin par la fenêtre. Ne touchez pas au téléphone pour laisser la mémoire se reposer."
+          },
+          {
+            id: 'sprint2',
+            title: 'Sprint 2 : Drill actif',
+            shortTitle: 'Sprint 2',
+            tag: '实战',
+            minutes: 45,
+            subtitle: 'Tests, flashcards, restitution active sans notes',
+            color: '#D94E41',
+            soft: 'rgba(217, 78, 65, 0.14)',
+            tip: "Passez en mode restitution : fermez le cours, testez-vous sous légère pression et notez chaque hésitation dans le Cuo Ti Ben."
+          },
+          {
+            id: 'audit',
+            title: 'Audit Cuo Ti Ben',
+            shortTitle: 'Audit',
+            tag: '错题',
+            minutes: 15,
+            subtitle: 'Analyser les erreurs et préparer le bloc suivant',
+            color: '#5C6BC0',
+            soft: 'rgba(92, 107, 192, 0.16)',
+            tip: "Classez chaque erreur (Lacune, Raisonnement, Étourderie) et écrivez la toute première action du prochain bloc."
+          }
+        ]
+      },
+      immersion: {
+        name: 'Immersion (90/10/20)',
+        phases: [
+          {
+            id: 'execution',
+            title: 'Exécution profonde',
+            shortTitle: 'Exécution',
+            tag: '深度',
+            minutes: 90,
+            subtitle: 'Session longue ininterrompue',
+            color: '#D94E41',
+            soft: 'rgba(217, 78, 65, 0.14)',
+            tip: "Idéal pour un sujet blanc complet ou un gros chapitre. Maintenez une cadence régulière sans jamais casser votre élan."
+          },
+          {
+            id: 'pause',
+            title: 'Pause physique',
+            shortTitle: 'Pause',
+            tag: '休息',
+            minutes: 10,
+            subtitle: 'Coupure totale hors écran',
+            color: '#2E8B57',
+            soft: 'rgba(46, 139, 87, 0.15)',
+            tip: "Déconnectez totalement du bureau pendant 10 minutes : marche, étirements, hydratation."
+          },
+          {
+            id: 'audit',
+            title: 'Audit Cuo Ti Ben',
+            shortTitle: 'Audit',
+            tag: '错题',
+            minutes: 20,
+            subtitle: "Correction rigoureuse et journal d'erreurs",
+            color: '#5C6BC0',
+            soft: 'rgba(92, 107, 192, 0.16)',
+            tip: "Corrigez sans ego : une bonne réponse trouvée par hasard compte comme une erreur à consolider."
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ÉTAT DE L'APPLICATION
+    // =========================================================================
+    let currentModeKey = 'standard';
+    let currentPhaseIndex = 0;
+    let remainingSeconds = MODES.standard.phases[0].minutes * 60;
+    let isRunning = false;
+    let timerInterval = null;
+    let lastTickTime = null;
+
+    // État Cuo Ti Ben
+    let selectedCategory = 'Lacune';
+    let errorEntries = [];
+
+    // Constantes SVG
+    const RING_RADIUS = 116;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+    // =========================================================================
+    // AUDIO : CLOCHE ZEN SYNTHÉTISÉE (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playZenBell(force = false) {
+      const soundEnabled = document.getElementById('sound-toggle').checked;
+      if (!soundEnabled && !force) return;
+
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        // Harmoniques douces type bol tibétain / gong zen
+        const freqs = [392.0, 783.99, 1174.66]; // Sol4, Sol5, Ré6
+        const gains = [0.22, 0.08, 0.03];
+        const durations = [3.2, 2.2, 1.4];
+
+        freqs.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.exponentialRampToValueAtTime(gains[i], now + 0.025);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + durations[i]);
+
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + durations[i] + 0.05);
+        });
+      } catch (err) {
+        console.error('Erreur Web Audio:', err);
+      }
+    }
+
+    // =========================================================================
+    // LOGIQUE DU CHRONOMÈTRE
+    // =========================================================================
+    function getPhases() {
+      return MODES[currentModeKey].phases;
+    }
+
+    function getCurrentPhase() {
+      return getPhases()[currentPhaseIndex];
+    }
+
+    function formatTime(totalSeconds) {
+      const safeSec = Math.max(0, Math.ceil(totalSeconds));
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getTotalElapsedSeconds() {
+      const phases = getPhases();
+      let elapsed = 0;
+      for (let i = 0; i < currentPhaseIndex; i++) {
+        elapsed += phases[i].minutes * 60;
+      }
+      const currentTotal = phases[currentPhaseIndex].minutes * 60;
+      elapsed += (currentTotal - remainingSeconds);
+      return Math.max(0, elapsed);
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      if (remainingSeconds <= 0) {
+        remainingSeconds = getCurrentPhase().minutes * 60;
+      }
+      isRunning = true;
+      lastTickTime = Date.now();
+      timerInterval = setInterval(tick, 200);
+      updateUI();
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateUI();
+    }
+
+    function tick() {
+      if (!isRunning) return;
+      const now = Date.now();
+      const delta = (now - lastTickTime) / 1000;
+      lastTickTime = now;
+
+      remainingSeconds -= delta;
+
+      if (remainingSeconds <= 0) {
+        remainingSeconds = 0;
+        handlePhaseComplete();
+      } else {
+        updateTimerVisuals();
+      }
+    }
+
+    function handlePhaseComplete() {
+      playZenBell();
+      const phases = getPhases();
+      const autoAdvance = document.getElementById('autoadvance-toggle').checked;
+
+      if (currentPhaseIndex < phases.length - 1) {
+        currentPhaseIndex++;
+        remainingSeconds = getCurrentPhase().minutes * 60;
+        showToast(`Phase suivante : ${getCurrentPhase().title}`);
+
+        if (autoAdvance) {
+          lastTickTime = Date.now();
+        } else {
+          pauseTimer();
+        }
+        updateUI();
+      } else {
+        // Fin complète du bloc de 2h
+        pauseTimer();
+        showToast('Bloc de 2 heures terminé ! Excellent travail.');
+        document.title = 'Terminé • Bloc 2h Gaokao';
+        updateUI();
+      }
+    }
+
+    function nextPhase() {
+      const phases = getPhases();
+      if (currentPhaseIndex < phases.length - 1) {
+        currentPhaseIndex++;
+        remainingSeconds = getCurrentPhase().minutes * 60;
+        lastTickTime = Date.now();
+        updateUI();
+      } else {
+        showToast('Vous êtes déjà sur la dernière phase du bloc.');
+      }
+    }
+
+    function jumpToPhase(index) {
+      const phases = getPhases();
+      if (index < 0 || index >= phases.length) return;
+      currentPhaseIndex = index;
+      remainingSeconds = phases[index].minutes * 60;
+      lastTickTime = Date.now();
+      updateUI();
+    }
+
+    function resetCurrentPhase() {
+      pauseTimer();
+      remainingSeconds = getCurrentPhase().minutes * 60;
+      updateUI();
+      showToast('Phase réinitialisée.');
+    }
+
+    function resetFullBlock() {
+      pauseTimer();
+      currentPhaseIndex = 0;
+      remainingSeconds = getPhases()[0].minutes * 60;
+      updateUI();
+      showToast('Bloc de 2 heures réinitialisé.');
+    }
+
+    function switchMode(modeKey) {
+      if (modeKey === currentModeKey) return;
+      pauseTimer();
+      currentModeKey = modeKey;
+      currentPhaseIndex = 0;
+      remainingSeconds = getPhases()[0].minutes * 60;
+      renderTimeline();
+      updateUI();
+      showToast(`Mode activé : ${MODES[modeKey].name}`);
+    }
+
+    // =========================================================================
+    // MISE À JOUR DE L'INTERFACE
+    // =========================================================================
+    function updateUI() {
+      const phase = getCurrentPhase();
+      const phases = getPhases();
+
+      // Couleurs dynamiques CSS
+      document.documentElement.style.setProperty('--accent', phase.color);
+      document.documentElement.style.setProperty('--accent-soft', phase.soft);
+
+      // Boutons de mode
+      const stdBtn = document.getElementById('mode-standard-btn');
+      const immBtn = document.getElementById('mode-immersion-btn');
+      const activeClasses = ['bg-white', 'dark:bg-ink-surface', 'text-stone-900', 'dark:text-zinc-100', 'shadow-sm'];
+      const inactiveClasses = ['text-stone-500', 'dark:text-zinc-400', 'hover:text-stone-800', 'dark:hover:text-zinc-200'];
+
+      if (currentModeKey === 'standard') {
+        stdBtn.classList.add(...activeClasses);
+        stdBtn.classList.remove(...inactiveClasses);
+        immBtn.classList.remove(...activeClasses);
+        immBtn.classList.add(...inactiveClasses);
+      } else {
+        immBtn.classList.add(...activeClasses);
+        immBtn.classList.remove(...inactiveClasses);
+        stdBtn.classList.remove(...activeClasses);
+        stdBtn.classList.add(...inactiveClasses);
+      }
+
+      // Textes de la phase
+      document.getElementById('phase-tag-badge').textContent = phase.tag;
+      document.getElementById('phase-step-label').textContent = `Phase ${currentPhaseIndex + 1} sur ${phases.length}`;
+      document.getElementById('phase-title').textContent = phase.title;
+      document.getElementById('phase-subtitle').textContent = phase.subtitle;
+      document.getElementById('coaching-tip').textContent = phase.tip;
+
+      // État Démarrer / Pause
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      const label = document.getElementById('start-pause-label');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+
+      if (isRunning) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        label.textContent = 'Pause';
+        statusDot.style.backgroundColor = phase.color;
+        statusDot.classList.add('animate-pulse');
+        statusText.textContent = 'En cours';
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        label.textContent = remainingSeconds < phase.minutes * 60 && remainingSeconds > 0 ? 'Reprendre' : 'Démarrer';
+        statusDot.style.backgroundColor = '';
+        statusDot.classList.remove('animate-pulse');
+        statusText.textContent = remainingSeconds === 0 ? 'Terminé' : 'En pause';
+      }
+
+      updateTimerVisuals();
+      updateTimelineHighlights();
+    }
+
+    function updateTimerVisuals() {
+      const phase = getCurrentPhase();
+      const totalPhaseSeconds = phase.minutes * 60;
+      const formatted = formatTime(remainingSeconds);
+
+      document.getElementById('timer-display').textContent = formatted;
+      document.getElementById('total-elapsed-display').textContent = `${formatTime(getTotalElapsedSeconds())} / 120:00`;
+
+      // Titre dynamique de l'onglet
+      if (isRunning) {
+        document.title = `${formatted} • ${phase.shortTitle}`;
+      } else {
+        document.title = `(${formatted}) ${phase.shortTitle} • Gaokao`;
+      }
+
+      // Anneau SVG
+      const progressRatio = Math.max(0, Math.min(1, remainingSeconds / totalPhaseSeconds));
+      const dashOffset = RING_CIRCUMFERENCE * (1 - progressRatio);
+      const ring = document.getElementById('progress-ring');
+      ring.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      ring.style.strokeDashoffset = `${dashOffset}`;
+
+      // Mise à jour fine de la barre de progression de la phase active dans la timeline
+      const activeFill = document.getElementById(`timeline-fill-${currentPhaseIndex}`);
+      if (activeFill) {
+        const donePct = ((totalPhaseSeconds - remainingSeconds) / totalPhaseSeconds) * 100;
+        activeFill.style.width = `${Math.min(100, Math.max(0, donePct))}%`;
+      }
+    }
+
+    function renderTimeline() {
+      const phases = getPhases();
+      const bar = document.getElementById('timeline-bar');
+      const legend = document.getElementById('timeline-legend');
+
+      bar.innerHTML = '';
+      legend.innerHTML = '';
+
+      // Adapter le nombre de colonnes de la légende selon le mode (5 ou 3)
+      legend.className = phases.length === 5
+        ? 'grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3.5'
+        : 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3.5';
+
+      phases.forEach((p, idx) => {
+        const widthPct = (p.minutes / 120) * 100;
+
+        // Segment de la barre horizontale
+        const seg = document.createElement('button');
+        seg.type = 'button';
+        seg.title = `${p.title} (${p.minutes} min)`;
+        seg.onclick = () => jumpToPhase(idx);
+        seg.style.width = `${widthPct}%`;
+        seg.className = 'h-full rounded-full bg-stone-300/60 dark:bg-white/[0.08] overflow-hidden relative cursor-pointer transition-opacity hover:opacity-90';
+
+        const fill = document.createElement('div');
+        fill.id = `timeline-fill-${idx}`;
+        fill.className = 'h-full rounded-full transition-all duration-300';
+        fill.style.backgroundColor = p.color;
+        fill.style.width = '0%';
+
+        seg.appendChild(fill);
+        bar.appendChild(seg);
+
+        // Carte de légende cliquable
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.id = `timeline-pill-${idx}`;
+        item.onclick = () => jumpToPhase(idx);
+        item.className = 'text-left px-2.5 py-2 rounded-xl border transition-all duration-200 flex flex-col gap-0.5';
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-semibold truncate">${p.shortTitle}</span>
+            <span class="font-serifsc text-[10px] opacity-75">${p.tag}</span>
+          </div>
+          <span class="text-[11px] text-stone-500 dark:text-zinc-400 tabular-nums">${p.minutes} min</span>
+        `;
+        legend.appendChild(item);
+      });
+
+      updateTimelineHighlights();
+    }
+
+    function updateTimelineHighlights() {
+      const phases = getPhases();
+      phases.forEach((p, idx) => {
+        const fill = document.getElementById(`timeline-fill-${idx}`);
+        const pill = document.getElementById(`timeline-pill-${idx}`);
+        if (!fill || !pill) return;
+
+        if (idx < currentPhaseIndex) {
+          fill.style.width = '100%';
+          pill.className = 'text-left px-2.5 py-2 rounded-xl border border-stone-200/60 dark:border-white/[0.05] bg-stone-100/50 dark:bg-white/[0.02] opacity-65 hover:opacity-100 transition-all flex flex-col gap-0.5';
+          pill.style.borderColor = '';
+        } else if (idx === currentPhaseIndex) {
+          const totalSec = p.minutes * 60;
+          const pct = ((totalSec - remainingSeconds) / totalSec) * 100;
+          fill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+          pill.className = 'text-left px-2.5 py-2 rounded-xl border bg-white dark:bg-ink-elevated shadow-sm transition-all flex flex-col gap-0.5';
+          pill.style.borderColor = p.color;
+        } else {
+          fill.style.width = '0%';
+          pill.className = 'text-left px-2.5 py-2 rounded-xl border border-stone-200/70 dark:border-white/[0.06] bg-transparent hover:bg-stone-100/60 dark:hover:bg-white/[0.03] transition-all flex flex-col gap-0.5';
+          pill.style.borderColor = '';
+        }
+      });
+    }
+
+    // =========================================================================
+    // MINI CUO TI BEN (CARNET D'ERREURS) & PERSISTANCE
+    // =========================================================================
+    const CATEGORY_STYLES = {
+      'Lacune': 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+      'Raisonnement': 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
+      'Étourderie': 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
+    };
+
+    function selectErrorCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const isSelected = btn.dataset.cat === cat;
+        if (isSelected) {
+          btn.className = `cat-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${CATEGORY_STYLES[cat]}`;
+        } else {
+          btn.className = 'cat-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-stone-200 dark:border-white/[0.08] text-stone-500 dark:text-zinc-400 hover:bg-stone-100 dark:hover:bg-white/[0.05] transition-all';
+        }
+      });
+    }
+
+    function addErrorEntry(e) {
+      e.preventDefault();
+      const input = document.getElementById('error-text-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      errorEntries.unshift({
+        id: Date.now(),
+        text,
+        category: selectedCategory
+      });
+
+      input.value = '';
+      saveErrors();
+      renderErrors();
+    }
+
+    function deleteErrorEntry(id) {
+      errorEntries = errorEntries.filter(item => item.id !== id);
+      saveErrors();
+      renderErrors();
+    }
+
+    function clearErrors() {
+      if (errorEntries.length === 0) return;
+      errorEntries = [];
+      saveErrors();
+      renderErrors();
+      showToast('Carnet d’erreurs vidé.');
+    }
+
+    function renderErrors() {
+      const list = document.getElementById('error-list');
+      const badge = document.getElementById('error-count-badge');
+      const count = errorEntries.length;
+      badge.textContent = `${count} ${count > 1 ? 'entrées' : 'entrée'}`;
+
+      if (count === 0) {
+        list.innerHTML = `
+          <div class="text-center py-6 px-4 rounded-2xl border border-dashed border-stone-200 dark:border-white/[0.08] text-xs text-stone-400 dark:text-zinc-500">
+            Aucune erreur notée pour le moment.<br/>
+            Ajoutez vos hésitations pendant le Sprint 2 et l'Audit.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = errorEntries.map(item => `
+        <div class="group flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-stone-100/70 dark:bg-ink-elevated/80 border border-stone-200/60 dark:border-white/[0.05]">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="inline-block w-fit px-2 py-0.5 rounded-md text-[10px] font-semibold border ${CATEGORY_STYLES[item.category]}">
+              ${item.category}
+            </span>
+            <p class="text-xs sm:text-sm text-stone-800 dark:text-zinc-200 break-words leading-snug">${escapeHtml(item.text)}</p>
+          </div>
+          <button
+            type="button"
+            onclick="deleteErrorEntry(${item.id})"
+            title="Supprimer"
+            class="p-1 rounded-lg text-stone-400 hover:text-red-500 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] transition-colors shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyMarkdownReport() {
+      const goal = document.getElementById('goal-input').value.trim() || '_Non renseigné_';
+      const nextAction = document.getElementById('next-action-input').value.trim() || '_Non renseignée_';
+      const dateStr = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      let md = `## Bilan Bloc 2h — ${dateStr} (${MODES[currentModeKey].name})\n\n`;
+      md += `**Objectif concret (目标) :**\n${goal}\n\n`;
+      md += `**Cuo Ti Ben (错题本 — Carnet d'erreurs) :**\n`;
+
+      if (errorEntries.length === 0) {
+        md += `- Aucune erreur consignée.\n`;
+      } else {
+        ['Lacune', 'Raisonnement', 'Étourderie'].forEach(cat => {
+          const items = errorEntries.filter(e => e.category === cat);
+          if (items.length > 0) {
+            md += `\n### ${cat} (${items.length})\n`;
+            items.forEach(item => {
+              md += `- ${item.text}\n`;
+            });
+          }
+        });
+      }
+
+      md += `\n**Action suivante :**\n${nextAction}\n`;
+
+      // Copie robuste compatible iFrame
+      const tempArea = document.createElement('textarea');
+      tempArea.value = md;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Bilan Markdown copié dans le presse-papiers !');
+      } catch (err) {
+        showToast('Impossible de copier automatiquement.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // =========================================================================
+    // SAUVEGARDE LOCALSTORAGE & THÈME
+    // =========================================================================
+    function saveGoal() {
+      localStorage.setItem('gaokao_goal', document.getElementById('goal-input').value);
+    }
+
+    function saveNextAction() {
+      localStorage.setItem('gaokao_next_action', document.getElementById('next-action-input').value);
+    }
+
+    function saveErrors() {
+      localStorage.setItem('gaokao_errors', JSON.stringify(errorEntries));
+    }
+
+    function saveSettings() {
+      localStorage.setItem('gaokao_sound', document.getElementById('sound-toggle').checked);
+      localStorage.setItem('gaokao_autoadvance', document.getElementById('autoadvance-toggle').checked);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('gaokao_theme', isDark ? 'dark' : 'light');
+    }
+
+    function loadSavedState() {
+      // Thème
+      const savedTheme = localStorage.getItem('gaokao_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Objectif & Action suivante
+      const savedGoal = localStorage.getItem('gaokao_goal');
+      if (savedGoal !== null) document.getElementById('goal-input').value = savedGoal;
+
+      const savedNext = localStorage.getItem('gaokao_next_action');
+      if (savedNext !== null) document.getElementById('next-action-input').value = savedNext;
+
+      // Erreurs
+      try {
+        const savedErrors = localStorage.getItem('gaokao_errors');
+        if (savedErrors) errorEntries = JSON.parse(savedErrors);
+      } catch (e) {
+        errorEntries = [];
+      }
+
+      // Paramètres
+      const savedSound = localStorage.getItem('gaokao_sound');
+      if (savedSound !== null) document.getElementById('sound-toggle').checked = savedSound === 'true';
+
+      const savedAuto = localStorage.getItem('gaokao_autoadvance');
+      if (savedAuto !== null) document.getElementById('autoadvance-toggle').checked = savedAuto === 'true';
+    }
+
+    // =========================================================================
+    // TOAST & RACCOURCI CLAVIER
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      container.innerHTML = `
+        <div class="toast-enter px-4 py-2.5 rounded-2xl bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+          <span>${escapeHtml(message)}</span>
+        </div>
+      `;
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.innerHTML = '';
+      }, 2800);
+    }
+
+    // Raccourci Barre d'espace pour Démarrer / Pause (hors champs de saisie)
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    // =========================================================================
+    // INITIALISATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      selectErrorCategory('Lacune');
+      renderErrors();
+      renderTimeline();
+      updateUI();
+    });
+  </script>
+</body>
+</html>
